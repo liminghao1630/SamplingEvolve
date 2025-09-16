@@ -45,7 +45,7 @@ $$x \sim P_\theta(x)$$
 
 SamplingEvolve explicitly conditions sampling on historical experience and feedback, so the sampling distribution becomes
 
-$$x \sim P_\theta\!\big(x \mid \mathcal{Y}, R\big)$$
+$$x \sim P_\theta\\big(x \mid \mathcal{Y}, R\big)$$
 
 Where $\mathcal{Y}$ is a reusable set of successful/failed exemplars and R denotes feedback provided by an evaluator. During evolution, newly generated trajectories can read the problem-solving rationale and correctness signals of past trajectories, enabling targeted correction of common error patterns and differentiated exploration of existing solution strategies. This shift increases trajectory sampling diversity and the attainable performance ceiling: experience is no longer “locked” inside model weights but exists explicitly and traceably.
 
