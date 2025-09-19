@@ -14,7 +14,7 @@
 
 ## Overview
 
-SamplingEvolve transforms Test-Time Scaling from "single independent trajectory sampling" to "experience-driven inter-trajectory evolution": by explicitly recording and managing historical trajectories and evaluation results, utilizing reusable examples and feedback to reconstruct trajectory generation tasks, and externalizing feedback as composable natural language "soft gradients" to guide iteration, thereby achieving continuous improvement in problem-solving capabilities during trajectory generation. Experiments show that just three rounds of evolution on the GAIA text collection achieved a cumulative accuracy of 67.90%, surpassing Pass@N's 66.67%, with continued evolution ultimately reaching **91.36% (+24.69%)**. On BrowseComp, the highest score was **43.00%**, with new problems being solved even in later evolution stages, validating sustained discovery capability under evolution tree expansion.
+SamplingEvolve transforms Test-Time Scaling from "single independent trajectory sampling" to "experience-driven inter-trajectory evolution": by explicitly recording and managing historical trajectories and evaluation results, utilizing reusable examples and feedback to reconstruct trajectory generation tasks, and externalizing feedback as composable natural language "soft gradients" to guide iteration, thereby achieving continuous improvement in problem-solving capabilities during trajectory generation. Experiments show that just three rounds of evolution on the GAIA text collection achieved a cumulative accuracy of 70.37%, surpassing Pass@N's 62.96%, with continued evolution ultimately reaching **86.42% (+23.46%)**. On BrowseComp, the highest score was **43.00%**, with new problems being solved even in later evolution stages, validating sustained discovery capability under evolution tree expansion.
 
 ## Theoretical Background
 
@@ -75,10 +75,10 @@ The evolution engine schedules the next round accordingly.
 
 | Round | **1** | **2** | **3** | **4** | **5** | **6** | **7** | **8** | **9** | **10** | **11** | **12** | **13** | **14** | **15** | **16** | **17** | **18** | **19** | **20** | **Overall** |
 |-------|-------|-------|-------|-------|-------|-------|-------|-------|-------|--------|--------|--------|--------|--------|--------|--------|--------|--------|--------|--------|-------------|
-| **Correct Questions** | 39 | 11 | 5 | 8 | 2 | 0 | 1 | 2 | 1 | 2 | 0 | 0 | 1 | 0 | 1 | 0 | 1 | 0 | 0 | 0 | 74 |
-| **Cumulative Correct** | 39 | 50 | 55 | 63 | 65 | 65 | 66 | 68 | 69 | 71 | 71 | 71 | 72 | 72 | 73 | 73 | 74 | 74 | 74 | 74 | 74 |
-| **Total Trajectories** | 81 | 81 | 93 | 104 | 90 | 78 | 77 | 72 | 65 | 60 | 50 | 50 | 50 | 45 | 45 | 40 | 40 | 35 | 32 | 32 | 1392 |
-| **Cumulative Accuracy** | 48.15% | 61.73% | 67.90% | 77.78% | 80.25% | 80.25% | 81.48% | 83.95% | 85.19% | 87.65% | 87.65% | 87.65% | 88.89% | 88.89% | 90.12% | 90.12% | 91.36% | 91.36% | 91.36% | 91.36% | 91.36% |
+| **Correct Questions** | 33 | 17 | 7 | 1 | 2 | 4 | 1 | 1 | 1 | 0 | 2 | 0 | 0 | 0 | 1 | 0 | 0 | 0 | 0 | 0 | 70 |
+| **Cumulative Correct** | 33 | 50 | 57 | 58 | 60 | 64 | 65 | 66 | 67 | 67 | 69 | 69 | 69 | 69 | 70 | 70 | 70 | 70 | 70 | 70 | 70 |
+| **Total Trajectories** | 81 | 96 | 93 | 96 | 113 | 105 | 85 | 80 | 74 | 70 | 70 | 60 | 60 | 60 | 60 | 55 | 55 | 55 | 55 | 55 | 1478 |
+| **Cumulative Accuracy** | 40.74% | 61.73% | 70.37% | 71.60% | 74.07% | 79.01% | 80.25% | 81.48% | 82.72% | 82.72% | 85.19% | 85.19% | 85.19% | 85.19% | 86.42% | 86.42% | 86.42% | 86.42% | 86.42% | 86.42% | 86.42% |
 
 ### BrowseComp Evolution Results
 
@@ -93,9 +93,9 @@ The evolution engine schedules the next round accordingly.
 
 On GAIA text-only questions and the first 100 BrowseComp problems, we conducted 20-round and 10-round evolution cycles respectively. Using Pass@N as the comparison baseline, for the same question, we ensure N = {total evolution trajectories for that question}. From the results, we observe two phenomena worth emphasizing.
 
-First, **early rounds show significant benefits**: On GAIA, just three rounds of evolution achieved a cumulative accuracy of **67.90%**, already exceeding **Pass@N's 66.67%**; continued evolution ultimately reached **91.36% (+24.69%)**. On BrowseComp, the highest score was **43.00%**.
+First, **early rounds show significant benefits**: On GAIA, just three rounds of evolution achieved a cumulative accuracy of **70.37%**, already exceeding **Pass@N's 62.96%**; continued evolution ultimately reached **86.42% (+23.46%)**. On BrowseComp, the highest score was **43.00%**.
 
-Second, **stronger long-term discovery capability**: On GAIA, new correct solutions were found even in round 17, demonstrating sustained exploration capability under evolution tree expansion.
+Second, **stronger long-term discovery capability**: On GAIA, new correct solutions were found even in round 15, demonstrating sustained exploration capability under evolution tree expansion.
 
 ### Comparative Analysis
 
@@ -253,7 +253,7 @@ The goal is to upgrade the current experience-driven approach to measurable and 
 
 ## Conclusion
 
-SamplingEvolve transforms Test-Time Scaling from "single independent trajectory sampling" to "experience-driven inter-trajectory evolution": by explicitly recording and managing historical trajectories and evaluation results, utilizing reusable examples and feedback to reconstruct trajectory generation tasks, and externalizing feedback as composable natural language "soft gradients" to guide iteration, thereby achieving continuous improvement in problem-solving capabilities during trajectory generation. Experiments show that just three rounds of evolution on the GAIA text collection achieved a cumulative accuracy of 67.90%, surpassing Pass@N's 66.67%, with continued evolution ultimately reaching **91.36% (+24.69%)**. On BrowseComp, the highest score was **43.00%**, with new problems being solved even in later evolution stages, validating sustained discovery capability under evolution tree expansion. We will open-source the complete code and evolution results to promote reproducible research and advance trajectory evolution-based Test-Time Scaling as an important path for next-generation model capability enhancement.
+SamplingEvolve transforms Test-Time Scaling from "single independent trajectory sampling" to "experience-driven inter-trajectory evolution": by explicitly recording and managing historical trajectories and evaluation results, utilizing reusable examples and feedback to reconstruct trajectory generation tasks, and externalizing feedback as composable natural language "soft gradients" to guide iteration, thereby achieving continuous improvement in problem-solving capabilities during trajectory generation. Experiments show that just three rounds of evolution on the GAIA text collection achieved a cumulative accuracy of 70.37%, surpassing Pass@N's 62.96%, with continued evolution ultimately reaching **86.42% (+23.46%)**. On BrowseComp, the highest score was **43.00%**, with new problems being solved even in later evolution stages, validating sustained discovery capability under evolution tree expansion. We will open-source the complete code and evolution results to promote reproducible research and advance trajectory evolution-based Test-Time Scaling as an important path for next-generation model capability enhancement.
 
 ## Citation
 
