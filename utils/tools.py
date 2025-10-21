@@ -161,11 +161,11 @@ def link_reader_tool(url: str) -> Dict[str, Any]:
 def link_summary_tool(question: str, url: List[str] | str) -> Dict[str, Any]:
     """
     调用网页总结工具，根据问题对指定URL的网页内容进行总结
-    
+
     Args:
         question (str): 需要回答的问题或总结要求
         url (List[str] | str): 需要总结的网页URL地址，可以是单个URL字符串或URL列表
-        
+
     Returns:
         dict: 包含总结结果的字典
             - data: 网页内容的总结（成功时）
@@ -173,9 +173,9 @@ def link_summary_tool(question: str, url: List[str] | str) -> Dict[str, Any]:
             - error_message: 错误信息（仅在失败时）
     """
     logger.info(f"Summarizing link(s) for question: {question}")
-    
+
     from bytedance.bandai_mcp_host import link_summary
-    
+
     # 使用link_summary总结网页内容
     summary_result = link_summary(question, url)
     if summary_result.status.is_succeeded():
@@ -191,7 +191,63 @@ def link_summary_tool(question: str, url: List[str] | str) -> Dict[str, Any]:
             'error_message': error_msg,
             'succeed': False
         }
-                
+
+
+def memory_write_tool(tip: str) -> Dict[str, Any]:
+    """
+    写入跨题目的解题经验到共享记忆文件中
+
+    Args:
+        tip (str): 需要记录的解题经验或技巧
+
+    Returns:
+        dict: 包含写入结果的字典
+            - data: 成功消息
+            - succeed: 布尔值，表示是否成功
+            - error_message: 错误信息（仅在失败时）
+    """
+    logger.info(f"Writing tip to memory: {tip[:50]}...")
+
+    try:
+        # 确保pool目录存在
+        memory_dir = "pool"
+        if not os.path.exists(memory_dir):
+            os.makedirs(memory_dir)
+            logger.info(f"Created directory: {memory_dir}")
+
+        memory_file = os.path.join(memory_dir, "memory.txt")
+
+        # 读取现有内容，获取当前的条目数量
+        existing_tips = []
+        if os.path.exists(memory_file):
+            with open(memory_file, 'r', encoding='utf-8') as f:
+                existing_tips = f.readlines()
+
+        # 计算新的编号
+        next_number = len(existing_tips) + 1
+
+        # 格式化新的tip（添加编号）
+        formatted_tip = f"{next_number}. {tip}\n"
+
+        # 追加写入
+        with open(memory_file, 'a', encoding='utf-8') as f:
+            f.write(formatted_tip)
+
+        success_msg = f"Successfully wrote tip #{next_number} to memory"
+        logger.info(success_msg)
+        return {
+            "data": success_msg,
+            "succeed": True
+        }
+
+    except Exception as e:
+        error_msg = f"Failed to write to memory: {e}"
+        logger.error(error_msg)
+        return {
+            "error_message": error_msg,
+            "succeed": False
+        }
+
 
 
 def execute_tool(tool_name: str, arguments: Dict[str, Any]) -> Dict[str, Any]:
@@ -212,6 +268,7 @@ def execute_tool(tool_name: str, arguments: Dict[str, Any]) -> Dict[str, Any]:
         "search_api": search_api,
         # "link_reader_tool": link_reader_tool,
         "link_summary_tool": link_summary_tool,
+        "memory_write_tool": memory_write_tool,
     }
     
     if tool_name not in tools_map:
@@ -293,6 +350,23 @@ AVAILABLE_TOOLS = [
                     }
                 },
                 "required": ["question", "url"]
+            }
+        }
+    },
+    {
+        "type": "function",
+        "function": {
+            "name": "memory_write_tool",
+            "description": "将跨题目的解题经验和技巧写入共享记忆文件，用于记录通用的解题方法、注意事项或成功的策略模式",
+            "parameters": {
+                "type": "object",
+                "properties": {
+                    "tip": {
+                        "type": "string",
+                        "description": "需要记录的解题经验或技巧，应该是通用的、可复用的知识"
+                    }
+                },
+                "required": ["tip"]
             }
         }
     }

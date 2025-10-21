@@ -15,6 +15,7 @@
 """
 轨迹生成器，用于生成新的推理轨迹
 """
+import os
 import json
 from typing import List, Dict, Any, Optional, Union
 from .trajectory import Trajectory
@@ -190,29 +191,66 @@ Answer: <answer>
     def _enhance_system_prompt(self, reference_trajectories: Optional[List[Trajectory]]) -> str:
         """
         基于参考轨迹增强系统提示词
-        
+
         Args:
             reference_trajectories: 参考轨迹列表
-            
+
         Returns:
             增强后的系统提示词
         """
+        # 首先读取共享记忆文件
+        memory_content = self._read_memory()
+        enhanced_prompt = self.system_prompt
+
+        # 如果有共享记忆，添加到系统提示前面
+        if memory_content:
+            memory_section = "\n\n=== 跨题目解题经验（共享记忆） ===\n"
+            memory_section += memory_content
+            memory_section += "=== 以上为通用解题经验，请在解决问题时参考 ===\n\n"
+            enhanced_prompt = self.system_prompt + memory_section
+
         if not reference_trajectories:
-            return self.system_prompt
-        
+            return enhanced_prompt
+
         # 分析参考轨迹，提取有用的模式
         enhancement = "\n\n基于历史经验，请注意以下要点：\n"
-        
+
         # 这里可以添加更复杂的分析逻辑
         # 目前简单地提取一些统计信息
         total_trajs = len(reference_trajectories)
         avg_length = sum(len(t.trajs) for t in reference_trajectories) / total_trajs if total_trajs > 0 else 0
-        
+
         enhancement += f"- 平均需要{avg_length:.1f}个步骤来解决问题\n"
         enhancement += "- 优先使用搜索获取信息，必要时再读取详细内容\n"
         enhancement += "- 保持答案的准确性和具体性\n"
-        
-        return self.system_prompt + enhancement
+
+        return enhanced_prompt + enhancement
+
+    def _read_memory(self) -> str:
+        """
+        读取共享记忆文件
+
+        Returns:
+            记忆文件内容，如果文件不存在或为空则返回空字符串
+        """
+        memory_file = os.path.join("pool", "memory.txt")
+
+        try:
+            if os.path.exists(memory_file):
+                with open(memory_file, 'r', encoding='utf-8') as f:
+                    content = f.read().strip()
+                    if content:
+                        self.logger.info(f"Loaded {len(content)} characters from memory file")
+                        return content
+                    else:
+                        self.logger.debug("Memory file is empty")
+                        return ""
+            else:
+                self.logger.debug("Memory file does not exist")
+                return ""
+        except Exception as e:
+            self.logger.error(f"Failed to read memory file: {e}")
+            return ""
     
     def _execute_tool_call(self, tool_call: Dict[str, Any]) -> Dict[str, Any]:
         """
